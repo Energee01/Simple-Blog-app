@@ -1,10 +1,37 @@
-import BlogOverview from "../components/blog-overview"
+import { Suspense } from "react";
+import BlogOverview from "../components/blog-overview";
 
 
-function Blogs() {
-    return (
-        <BlogOverview />
-    );
+async function fetchListOfBlogs(){
+    try{
+
+        const apiResponse = await fetch ('http://localhost:3000/api/get-blog', {
+            method : 'GET',
+            cache : 'no-store'
+        });
+
+        const result = await apiResponse.json();
+
+        return result?.data;
+        
+
+    } catch(error){
+        throw new Error(error)
+    }
 }
 
-export default Blogs;
+
+async function BlogList() {
+
+    const blogList = await fetchListOfBlogs();
+
+    return <BlogOverview blogList={blogList} />;
+}
+
+export default function Blogs() {
+    return (
+        <Suspense fallback={<p>Loading blogs...</p>}>
+            <BlogList/>
+        </Suspense>
+    )
+};

@@ -17,10 +17,11 @@ import { Fragment } from "react";
     openBlogDialog,
     setOpenBlogDialog, 
     loading, 
-    setLoading,  
     blogFormData,  
     setBlogFormData,
-    handleSaveBlogData}) {
+    handleSaveBlogData, 
+    currentEditedBlogId,
+    setCurrentEditedBlogId}) {
     return (
 
         <Fragment>
@@ -28,11 +29,17 @@ import { Fragment } from "react";
                 <Button onClick={()=>setOpenBlogDialog(true)}>Add New Blog</Button>
                 
             </div>
-            <div>Blog List section</div>
-            <Dialog open={openBlogDialog} onOpenChange={setOpenBlogDialog}>
+            <Dialog open={openBlogDialog} onOpenChange={()=> {
+                setOpenBlogDialog(false)
+                setBlogFormData({
+                    title : '',
+                    description : ''
+                })
+                setCurrentEditedBlogId(null);
+                }} >
                 <DialogContent className="sm:max-w-[425px]">
                     <DialogHeader>
-                        <DialogTitle>Add New Blog</DialogTitle>
+                        <DialogTitle>{currentEditedBlogId ? 'Edit Blog' : 'Add New Blog'}</DialogTitle>
             
                         <div className="grid gap-4 py-4">
                             <div className="grid grid-cols-4 items-center gap-4">
@@ -67,7 +74,11 @@ import { Fragment } from "react";
                             </div>
                         </div>
                         <DialogFooter>
-                            <Button onClick={handleSaveBlogData} type="button">Save Changes</Button>
+                            <Button onClick={handleSaveBlogData} type="button">
+                                {
+                                    loading ? 'Saving changes' : 'Save changes'
+                                }
+                            </Button>
                         </DialogFooter>
                         </DialogHeader>
                 </DialogContent>
